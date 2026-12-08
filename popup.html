@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smocus</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      width: 350px;
+      margin: 0;
+      padding: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    h2 { margin: 0 0 10px; font-size: 16px; color: #38bdf8; }
+    h3 { margin: 12px 0 6px; font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .banner {
+      background: #7f1d1d;
+      border: 1px solid #ef4444;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .active-box {
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .card {
+      background: #1e293b;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .row { display: flex; gap: 6px; margin-bottom: 6px; }
+    input[type="text"], input[type="number"], select {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12px;
+    }
+    button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 5px;
+      background: #0284c7;
+      color: white;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { background: #0369a1; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #b91c1c; }
+    button.secondary { background: #334155; }
+    .folder-item {
+      border-top: 1px solid #334155;
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+    .folder-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .site-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .tag {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tag span { cursor: pointer; color: #f87171; font-weight: bold; }
+    details { font-size: 12px; color: #cbd5e1; }
+    summary { cursor: pointer; font-weight: 600; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <h2>Smocus</h2>
+
+  <div id="incognitoWarning" class="banner">
+    <strong>Incognito Bypass Risk:</strong> Go to <code>chrome://extensions</code> → Focus Shield → Details → enable <strong>"Allow in Incognito"</strong>.
+  </div>
+
+  <!-- Active Session Status -->
+  <div id="activeBox" class="active-box">
+    <div style="font-weight:bold; color:#38bdf8;">Focus Lock Active</div>
+    <div id="timeRemaining" style="font-size:18px; font-weight:700; margin:4px 0;">--:--</div>
+    <div id="lockedFoldersList" style="font-size:11px; color:#cbd5e1;"></div>
+  </div>
+
+  <!-- Quick Trial & Error Capture -->
+  <div class="card">
+    <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">Current Tab Distraction Capture:</div>
+    <div class="row">
+      <input type="text" id="quickSiteInput" placeholder="e.g. youtube.com" />
+      <select id="quickFolderSelect"></select>
+      <button id="quickAddBtn">+ Add</button>
+    </div>
+  </div>
+
+  <!-- Start Multi-Folder Timer -->
+  <div class="card" id="timerSetupCard">
+    <h3 style="margin-top:0;">1. Select Folders & Lock</h3>
+    <div id="folderCheckboxes" style="margin-bottom:8px;"></div>
+    <div class="row">
+      <input type="number" id="durationInput" value="45" min="1" max="1440" />
+      <span style="align-self:center; font-size:12px;">mins</span>
+      <button id="startLockBtn" style="flex:2;">Start Focus Lock</button>
+    </div>
+  </div>
+
+  <!-- Manage Folders -->
+  <div class="card">
+    <h3 style="margin-top:0;">2. Folders & Websites</h3>
+    <div class="row">
+      <input type="text" id="newFolderName" placeholder="New folder (e.g. AI, Movies)" />
+      <button id="createFolderBtn" class="secondary">Create</button>
+    </div>
+    <div id="foldersContainer"></div>
+  </div>
+
+  <!-- Settings: Passphrase & Firebase Sync -->
+  <details class="card">
+    <summary>Passphrase & Cross-Account Sync</summary>
+    <div style="margin-top:8px;">
+      <label style="font-size:11px;">Emergency Unlock Passphrase (min 20 chars):</label>
+      <input type="text" id="passphraseInput" style="width:94%; margin:4px 0 8px;" />
+      <label style="font-size:11px;">Firebase Realtime DB URL (optional, syncs across profiles):</label>
+      <input type="text" id="firebaseUrlInput" placeholder="https://your-project.firebaseio.com" style="width:94%; margin:4px 0 8px;" />
+      <div class="row">
+        <button id="saveSettingsBtn">Save Settings</button>
+        <button id="syncNowBtn" class="secondary">Sync Now</button>
+      </div>
+    </div>
+  </details>
+
+  <script src="popup.js"></script>
+  <footer style="margin-top:14px; padding-top:8px; border-top:1px solid #334155; font-size:11px; color:#64748b; text-align:center;">
+    Made by Smit Nagrale
+  </footer>
+</body>
+</html>
